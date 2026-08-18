@@ -9,6 +9,7 @@ from app.models.entities import (
     OperationalReading,
     SensorReading,
     SimulatorControl,
+    TwinCalibration,
     WaterEvent,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "OperationalReading",
     "SensorReading",
     "SimulatorControl",
+    "TwinCalibration",
     "WaterEvent",
 ]

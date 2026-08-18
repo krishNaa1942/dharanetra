@@ -188,3 +188,32 @@ class SimulatorControl(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     facility: Mapped[Facility] = relationship()
+
+
+class TwinCalibration(Base):
+    """Per-facility twin parameters (MVP Phase 1).
+
+    A row is created the first time a facility's calibration is read or
+    written; values mirror TwinParameters defaults until calibrated.
+    ``tau_minutes`` is an explicit time-constant override for the TDS
+    relaxation (the fitted value from `twin_calibration.fit_tds_tau`);
+    when set it replaces the physical volume / (blowdown + drift) tau.
+    """
+
+    __tablename__ = "twin_calibrations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id"), unique=True, index=True)
+    makeup_tds_ppm: Mapped[float] = mapped_column(Float)
+    recirculation_lpm_per_mw: Mapped[float] = mapped_column(Float)
+    evaporation_fraction: Mapped[float] = mapped_column(Float)
+    drift_fraction: Mapped[float] = mapped_column(Float)
+    system_volume_l_per_mw: Mapped[float] = mapped_column(Float)
+    max_cycles: Mapped[float] = mapped_column(Float)
+    zld_processing_lpm_per_mw: Mapped[float] = mapped_column(Float)
+    tds_tolerance_pct: Mapped[float] = mapped_column(Float)
+    rising_slope_ppm_per_min: Mapped[float] = mapped_column(Float)
+    tau_minutes: Mapped[float | None] = mapped_column(Float, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    facility: Mapped[Facility] = relationship()

@@ -20,14 +20,22 @@ Model (all parameters are explicit assumptions, returned in the JSON):
 """
 
 import logging
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.models import Facility, OperationalReading, SensorReading
+from app.services.twin_calibration import (
+    CLOSURE_DEGRADED,
+    CLOSURE_INSUFFICIENT,
+    DEFAULT_CLOSURE_THRESHOLD_PCT,
+    compute_closure,
+    fit_tds_tau,
+    get_twin_parameters,
+)
+from app.services.twin_model import TwinParameters
 
 logger = logging.getLogger("dharanetra.twin")
 
@@ -44,23 +52,6 @@ BALANCE_ADEQUATE = "ADEQUATE"
 BALANCE_SHORTFALL = "SHORTFALL"
 BALANCE_SURPLUS = "SURPLUS"
 
-
-@dataclass(frozen=True)
-class TwinParameters:
-    makeup_tds_ppm: float = 250.0
-    recirculation_lpm_per_mw: float = 30.0
-    evaporation_fraction: float = 0.0056
-    drift_fraction: float = 0.0005
-    system_volume_l_per_mw: float = 250.0
-    max_cycles: float = 15.0
-    zld_processing_lpm_per_mw: float = 2.0
-    tds_tolerance_pct: float = 8.0
-    rising_slope_ppm_per_min: float = 0.5
-    freshness_margin_seconds: int = 120
-    trajectory_minutes: tuple[int, ...] = (30, 60, 120)
-
-
-PARAMS = TwinParameters(freshness_margin_seconds=settings.twin_freshness_margin_seconds)
 MODEL_NAME = "mass_balance_v1"
 SERIES_WINDOW = 12
 
@@ -111,11 +102,21 @@ def compute_twin_state(db: Session, facility_id: int) -> dict:
     now = datetime.now(timezone.utc)
     facility = db.get(Facility, facility_id)
     capacity = facility.cooling_capacity_mw if facility and facility.cooling_capacity_mw > 0 else 100.0
-    params = PARAMS
+    params, calibration_meta = get_twin_parameters(db, facility_id)
+    tau_override = calibration_meta.get("tau_minutes")
     model = {
         "name": MODEL_NAME,
         "parameters": {
             k: (round(v, 4) if isinstance(v, float) else v) for k, v in asdict(params).items()
+        },
+        "calibration": {
+            "source": calibration_meta["source"],
+            "updated_at": (
+                calibration_meta["updated_at"].isoformat()
+                if calibration_meta["updated_at"] is not None
+                else None
+            ),
+            "tau_minutes_override": tau_override,
         },
     }
 
@@ -140,6 +141,13 @@ def compute_twin_state(db: Session, facility_id: int) -> dict:
             "as_of": now.isoformat(),
             "status": STATUS_INSUFFICIENT,
             "model": model,
+            "closure": {
+                "status": CLOSURE_INSUFFICIENT,
+                "error_pct": None,
+                "samples": 0,
+                "window_hours": None,
+                "threshold_pct": DEFAULT_CLOSURE_THRESHOLD_PCT,
+            },
             "cycles": None,
             "flows": None,
             "tds": {
@@ -175,10 +183,10 @@ def compute_twin_state(db: Session, facility_id: int) -> dict:
     loss_total = blowdown + drift
     if loss_total > 0.05:
         cycles = _clamp((evaporation + loss_total) / loss_total, 1.0, params.max_cycles)
-        tau_minutes = params.system_volume_l_per_mw * capacity / loss_total
+        tau_minutes = tau_override if tau_override else params.system_volume_l_per_mw * capacity / loss_total
     else:
         cycles = params.max_cycles
-        tau_minutes = None
+        tau_minutes = tau_override
 
     equilibrium = cycles * params.makeup_tds_ppm
     measured_tds = latest_sensor.tds
@@ -222,10 +230,20 @@ def compute_twin_state(db: Session, facility_id: int) -> dict:
     else:
         balance_status = BALANCE_ADEQUATE
 
+    closure = compute_closure(db, facility_id, params)
+    fit = fit_tds_tau(db, facility_id, params)
+    if stale:
+        overall_status = STATUS_DEGRADED
+    elif closure["status"] == CLOSURE_DEGRADED:
+        overall_status = STATUS_DEGRADED
+    else:
+        overall_status = STATUS_OK
+
     return {
         "as_of": now.isoformat(),
-        "status": STATUS_OK if not stale else STATUS_DEGRADED,
+        "status": overall_status,
         "model": model,
+        "closure": closure,
         "cycles": round(cycles, 2),
         "flows": {
             "reclaimed_lpm": round(reclaimed, 1),
@@ -238,6 +256,7 @@ def compute_twin_state(db: Session, facility_id: int) -> dict:
             "measured_latest": round(measured_tds, 0),
             "equilibrium": round(equilibrium, 0),
             "tau_minutes": round(tau_minutes, 0) if tau_minutes is not None else None,
+            "tau_fitted_minutes": (round(fit["tau_minutes"], 1) if fit else None),
             "trajectory": trajectory,
             "slope_ppm_per_min": round(slope, 3) if slope is not None else None,
             "status": _tds_state(measured_tds, equilibrium, slope, params),
