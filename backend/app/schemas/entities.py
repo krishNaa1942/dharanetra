@@ -1,8 +1,11 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import DecisionType, EventStatus, EventType
+
+DataSource = Literal["simulated", "metered"]
 
 
 class FacilityCreate(BaseModel):
@@ -24,6 +27,7 @@ class FacilityOut(BaseModel):
 class SensorReadingCreate(BaseModel):
     facility_id: int
     timestamp: datetime | None = None
+    source: DataSource = "simulated"
     ph: float
     tds: float
     orp: float
@@ -43,6 +47,7 @@ class SensorReadingOut(SensorReadingCreate):
 class OperationalReadingCreate(BaseModel):
     facility_id: int
     timestamp: datetime | None = None
+    source: DataSource = "simulated"
     server_load: float
     cooling_load: float
     water_demand: float
@@ -109,3 +114,18 @@ class SimulatorControlOut(BaseModel):
     facility_id: int
     scenario: str
     updated_at: datetime
+
+
+class PilotIngestError(BaseModel):
+    row: int
+    message: str
+
+
+class PilotIngestOut(BaseModel):
+    facility_id: int
+    source: DataSource
+    table: Literal["sensor_readings", "operational_readings"]
+    rows_total: int
+    rows_inserted: int
+    rows_skipped: int
+    errors: list[PilotIngestError]

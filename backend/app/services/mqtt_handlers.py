@@ -26,6 +26,7 @@ def get_or_create_facility(db: Session, name: str) -> Facility:
 
 def process_sensor_message(db: Session, facility_name: str, payload: dict) -> SensorReading:
     values = SensorReadingCreate.model_validate({**payload, "facility_id": 0}).model_dump()
+    values["source"] = "metered"
     facility = get_or_create_facility(db, facility_name)
     if values["timestamp"] is None:
         values["timestamp"] = datetime.now(timezone.utc)
@@ -39,6 +40,7 @@ def process_sensor_message(db: Session, facility_name: str, payload: dict) -> Se
 
 def process_operations_message(db: Session, facility_name: str, payload: dict) -> OperationalReading:
     values = OperationalReadingCreate.model_validate({**payload, "facility_id": 0}).model_dump()
+    values["source"] = "metered"
     facility = get_or_create_facility(db, facility_name)
     if values["timestamp"] is None:
         values["timestamp"] = datetime.now(timezone.utc)

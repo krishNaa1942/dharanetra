@@ -132,6 +132,7 @@ def seed(db) -> None:
                 OperationalReading(
                     facility_id=fid,
                     timestamp=ts,
+                    source="simulated",
                     server_load=round(float(server_load[i]), 1),
                     cooling_load=round(float(cooling_load[i]), 1),
                     water_demand=round(float(water_demand[i]), 1),
@@ -145,6 +146,7 @@ def seed(db) -> None:
                 SensorReading(
                     facility_id=fid,
                     timestamp=ts,
+                    source="simulated",
                     ph=round(float(ph[i]), 2),
                     tds=round(float(tds[i]), 0),
                     orp=round(float(orp[i]), 0),

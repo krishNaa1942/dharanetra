@@ -53,11 +53,21 @@ class Facility(Base):
 
 class SensorReading(Base):
     __tablename__ = "sensor_readings"
-    __table_args__ = (Index("ix_sensor_readings_facility_timestamp", "facility_id", "timestamp"),)
+    __table_args__ = (
+        Index("ix_sensor_readings_facility_timestamp", "facility_id", "timestamp"),
+        Index(
+            "uq_sensor_readings_facility_timestamp_source",
+            "facility_id",
+            "timestamp",
+            "source",
+            unique=True,
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id"))
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(16), default="simulated")
     ph: Mapped[float] = mapped_column(Float)
     tds: Mapped[float] = mapped_column(Float)
     orp: Mapped[float] = mapped_column(Float)
@@ -71,11 +81,21 @@ class SensorReading(Base):
 
 class OperationalReading(Base):
     __tablename__ = "operational_readings"
-    __table_args__ = (Index("ix_operational_readings_facility_timestamp", "facility_id", "timestamp"),)
+    __table_args__ = (
+        Index("ix_operational_readings_facility_timestamp", "facility_id", "timestamp"),
+        Index(
+            "uq_operational_readings_facility_timestamp_source",
+            "facility_id",
+            "timestamp",
+            "source",
+            unique=True,
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id"))
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(16), default="simulated")
     server_load: Mapped[float] = mapped_column(Float)
     cooling_load: Mapped[float] = mapped_column(Float)
     water_demand: Mapped[float] = mapped_column(Float)

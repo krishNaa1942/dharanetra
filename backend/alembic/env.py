@@ -9,7 +9,6 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.config import settings  # noqa: E402
 from app.database import Base, resolve_database_url  # noqa: E402
 from app.models import entities  # noqa: E402, F401  (registers all tables on Base.metadata)
 

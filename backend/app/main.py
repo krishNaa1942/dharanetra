@@ -13,6 +13,7 @@ from app.api import (
     forecast,
     health,
     impact,
+    ingest,
     models,
     operations,
     sensors,
@@ -70,8 +71,7 @@ class RequestLogMiddleware(BaseHTTPMiddleware):
         started = time.perf_counter()
         response = await call_next(request)
         elapsed_ms = (time.perf_counter() - started) * 1000.0
-        route = request.scope.get("route")
-        path = route.path if route else request.url.path
+        path = request.url.path
         registry.counter(
             "dharanetra_http_requests_total",
             "HTTP requests by method, route and status class",
@@ -101,5 +101,6 @@ for router in (
     models.router,
     simulator.router,
     twin.router,
+    ingest.router,
 ):
     app.include_router(router, prefix="/api")
