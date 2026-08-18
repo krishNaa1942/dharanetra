@@ -9,12 +9,20 @@ from app.config import settings
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
+
+def resolve_database_url(url: str | None = None) -> str:
+    url = url or settings.database_url
+    if url.startswith("sqlite:///./"):
+        return f"sqlite:///{(BACKEND_DIR / url.removeprefix('sqlite:///./')).resolve()}"
+    return url
+
+
 _connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 _engine_kwargs: dict = {}
 if settings.database_url.startswith("postgres"):
     _engine_kwargs.update(pool_size=5, max_overflow=10, pool_pre_ping=True)
 
-engine = create_engine(settings.database_url, connect_args=_connect_args, **_engine_kwargs)
+engine = create_engine(resolve_database_url(), connect_args=_connect_args, **_engine_kwargs)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 

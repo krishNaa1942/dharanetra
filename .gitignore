@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *.db
+!backend/dharanetra_demo.db
 *.sqlite3
 .env
 .pytest_cache/
@@ -9,7 +10,5 @@ __pycache__/
 node_modules/
 dist/
 .DS_Store
-ml/models/*
 ml/data/*
-!ml/models/.gitkeep
 !ml/data/.gitkeep

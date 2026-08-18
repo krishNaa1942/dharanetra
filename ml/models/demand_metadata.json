@@ -1,0 +1,315 @@
+{
+  "model": "gradient_boosting_quantile",
+  "model_version": "gradient_boosting_quantile-v3",
+  "trained_at": "2026-08-17T10:19:06.754870+00:00",
+  "schema_version": 2,
+  "grid_minutes": 5,
+  "horizon_minutes": 30,
+  "horizons": {
+    "water_demand": [
+      30,
+      60,
+      120
+    ],
+    "cooling_load": [
+      30
+    ]
+  },
+  "features": [
+    "hour_sin",
+    "hour_cos",
+    "day_of_week",
+    "facility_id",
+    "server_load",
+    "cooling_load",
+    "water_demand",
+    "demand_lag_1",
+    "demand_lag_6",
+    "cooling_lag_1",
+    "cooling_lag_6",
+    "demand_roll_mean_6",
+    "demand_roll_std_6",
+    "cooling_roll_mean_6",
+    "demand_trend_6",
+    "ambient_x_cooling",
+    "ambient_temperature",
+    "humidity"
+  ],
+  "models": {
+    "water_demand": {
+      "30": {
+        "q50": "water_demand_q50_30.joblib",
+        "width": "water_demand_width_30.joblib"
+      },
+      "60": {
+        "q50": "water_demand_q50_60.joblib"
+      },
+      "120": {
+        "q50": "water_demand_q50_120.joblib"
+      }
+    },
+    "cooling_load": {
+      "30": {
+        "q50": "cooling_load_q50_30.joblib",
+        "width": "cooling_load_width_30.joblib"
+      }
+    }
+  },
+  "metrics": {
+    "water_demand": {
+      "mae": 6.88,
+      "rmse": 29.42,
+      "r2": 0.7091,
+      "source": "live_retrain",
+      "walk_forward_origins": [
+        [
+          "origin_60",
+          0.6
+        ],
+        [
+          "origin_75",
+          0.75
+        ],
+        [
+          "origin_90",
+          0.9
+        ]
+      ],
+      "horizons": {
+        "30": {
+          "mae": 6.88,
+          "rmse": 29.42,
+          "r2": 0.7091
+        },
+        "60": {
+          "mae": 6.7,
+          "rmse": 29.16,
+          "r2": 0.707
+        },
+        "120": {
+          "mae": 6.99,
+          "rmse": 29.58,
+          "r2": 0.6751
+        }
+      }
+    },
+    "cooling_load": {
+      "mae": 0.15,
+      "rmse": 0.52,
+      "r2": 0.981,
+      "source": "live_retrain",
+      "walk_forward_origins": [
+        [
+          "origin_60",
+          0.6
+        ],
+        [
+          "origin_75",
+          0.75
+        ],
+        [
+          "origin_90",
+          0.9
+        ]
+      ]
+    },
+    "blowdown_rate": null
+  },
+  "baseline_persistence": {
+    "water_demand": {
+      "30": {
+        "mae": 22.02,
+        "rmse": 42.52,
+        "r2": -0.3333
+      },
+      "60": {
+        "mae": 29.9,
+        "rmse": 45.49,
+        "r2": -0.5034
+      },
+      "120": {
+        "mae": 38.93,
+        "rmse": 45.83,
+        "r2": -0.5025
+      }
+    },
+    "cooling_load": {
+      "30": {
+        "mae": 0.93,
+        "rmse": 1.32,
+        "r2": 0.5993
+      }
+    }
+  },
+  "feature_importance": {
+    "water_demand": [
+      {
+        "feature": "hour_cos",
+        "importance": 0.4443
+      },
+      {
+        "feature": "demand_lag_6",
+        "importance": 0.0971
+      },
+      {
+        "feature": "demand_trend_6",
+        "importance": 0.0785
+      },
+      {
+        "feature": "hour_sin",
+        "importance": 0.0736
+      },
+      {
+        "feature": "demand_roll_mean_6",
+        "importance": 0.0728
+      },
+      {
+        "feature": "demand_lag_1",
+        "importance": 0.046
+      },
+      {
+        "feature": "ambient_temperature",
+        "importance": 0.0311
+      },
+      {
+        "feature": "demand_roll_std_6",
+        "importance": 0.031
+      },
+      {
+        "feature": "cooling_lag_6",
+        "importance": 0.0275
+      },
+      {
+        "feature": "ambient_x_cooling",
+        "importance": 0.0246
+      }
+    ],
+    "cooling_load": [
+      {
+        "feature": "hour_cos",
+        "importance": 0.1573
+      },
+      {
+        "feature": "demand_lag_6",
+        "importance": 0.1529
+      },
+      {
+        "feature": "water_demand",
+        "importance": 0.1227
+      },
+      {
+        "feature": "cooling_load",
+        "importance": 0.1035
+      },
+      {
+        "feature": "ambient_x_cooling",
+        "importance": 0.1021
+      },
+      {
+        "feature": "ambient_temperature",
+        "importance": 0.0983
+      },
+      {
+        "feature": "demand_roll_mean_6",
+        "importance": 0.0479
+      },
+      {
+        "feature": "demand_lag_1",
+        "importance": 0.0418
+      },
+      {
+        "feature": "demand_trend_6",
+        "importance": 0.0367
+      },
+      {
+        "feature": "cooling_roll_mean_6",
+        "importance": 0.036
+      }
+    ]
+  },
+  "feature_stats": {
+    "server_load": {
+      "mean": 70.0911,
+      "std": 0.7086
+    },
+    "cooling_load": {
+      "mean": 78.3428,
+      "std": 4.2317
+    },
+    "water_demand": {
+      "mean": 508.8946,
+      "std": 59.1384
+    },
+    "ambient_temperature": {
+      "mean": 30.1282,
+      "std": 2.9453
+    },
+    "humidity": {
+      "mean": 55.059,
+      "std": 0.3497
+    },
+    "hour_sin": {
+      "mean": -0.0256,
+      "std": 0.7285
+    },
+    "hour_cos": {
+      "mean": 0.0811,
+      "std": 0.6811
+    },
+    "day_of_week": {
+      "mean": 4.5331,
+      "std": 2.3224
+    },
+    "facility_id": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "demand_lag_1": {
+      "mean": 508.5019,
+      "std": 59.0247
+    },
+    "demand_lag_6": {
+      "mean": 506.5508,
+      "std": 58.3953
+    },
+    "cooling_lag_1": {
+      "mean": 78.3344,
+      "std": 4.2397
+    },
+    "cooling_lag_6": {
+      "mean": 78.2936,
+      "std": 4.2773
+    },
+    "demand_roll_mean_6": {
+      "mean": 507.9155,
+      "std": 58.6206
+    },
+    "demand_roll_std_6": {
+      "mean": 2.5547,
+      "std": 5.0087
+    },
+    "cooling_roll_mean_6": {
+      "mean": 78.3221,
+      "std": 4.2445
+    },
+    "demand_trend_6": {
+      "mean": 2.3438,
+      "std": 13.3638
+    },
+    "ambient_x_cooling": {
+      "mean": 2372.5212,
+      "std": 355.2504
+    }
+  },
+  "rows": 529,
+  "train_rows": 529,
+  "test_rows": 52,
+  "split": 0.1,
+  "origins": [
+    "origin_60",
+    "origin_75",
+    "origin_90"
+  ],
+  "seed": 42,
+  "source": "live_retrain"
+}

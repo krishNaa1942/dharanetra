@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     retention_check_hours: int = 24
     auto_retrain_enabled: bool = False
     auto_retrain_check_hours: float = 6.0
+    twin_freshness_margin_seconds: int = 120
 
 
 settings = Settings()

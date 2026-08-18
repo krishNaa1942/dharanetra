@@ -20,7 +20,7 @@ import type {
 
 const BASE_INTERVAL_MS = 5_000;
 const MAX_INTERVAL_MS = 60_000;
-const STREAM_STALE_MS = 45_000;
+const STREAM_STALE_MS = Number(import.meta.env.VITE_STREAM_STALE_MS ?? 45_000);
 
 export const HISTORY_POINTS_PER_MINUTE = 12;
 

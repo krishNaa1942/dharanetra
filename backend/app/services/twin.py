@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.models import Facility, OperationalReading, SensorReading
 
 logger = logging.getLogger("dharanetra.twin")
@@ -59,7 +60,7 @@ class TwinParameters:
     trajectory_minutes: tuple[int, ...] = (30, 60, 120)
 
 
-PARAMS = TwinParameters()
+PARAMS = TwinParameters(freshness_margin_seconds=settings.twin_freshness_margin_seconds)
 MODEL_NAME = "mass_balance_v1"
 SERIES_WINDOW = 12
 

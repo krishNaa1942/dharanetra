@@ -16,7 +16,10 @@ import type {
   WaterEvent,
 } from "./types";
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? "";
+const BASE_URL =
+  configuredBase ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 const TIMEOUT_MS = 8000;
 
 let activeFacilityId: number = FACILITY_ID;

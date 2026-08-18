@@ -1,0 +1,23 @@
+{
+  "framework": null,
+  "buildCommand": "cd frontend && npm ci && npm run build",
+  "installCommand": "cd frontend && npm ci",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "runtime": "python3.12",
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "env": {
+    "DATABASE_URL": "sqlite:///./dharanetra_demo.db",
+    "MQTT_ENABLED": "false",
+    "RETENTION_DAYS": "0",
+    "AUTO_RETRAIN_ENABLED": "false"
+  }
+}
