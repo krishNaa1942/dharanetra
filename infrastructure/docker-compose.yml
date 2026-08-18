@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dharanetra-postgres
+    environment:
+      POSTGRES_USER: dharanetra
+      POSTGRES_PASSWORD: dharanetra
+      POSTGRES_DB: dharanetra
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dharanetra -d dharanetra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: dharanetra-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - mqttdata:/mosquitto/data
+      - mqttlog:/mosquitto/log
+
+volumes:
+  pgdata:
+  mqttdata:
+  mqttlog:

@@ -1,0 +1,86 @@
+{
+  "rows": 52800,
+  "scenarios": [
+    {
+      "scenario": "HIGH_LOAD",
+      "water_demand_l": 882850.0,
+      "baseline_freshwater_l": 882850.0,
+      "dharanetra_freshwater_l": 265590.4,
+      "reclaimed_l": 617259.6,
+      "freshwater_reduction_pct": 69.9,
+      "avg_tds_ppm": 887.9
+    },
+    {
+      "scenario": "HIGH_TDS",
+      "water_demand_l": 1719862.9,
+      "baseline_freshwater_l": 1719862.9,
+      "dharanetra_freshwater_l": 515038.5,
+      "reclaimed_l": 1204824.4,
+      "freshwater_reduction_pct": 70.1,
+      "avg_tds_ppm": 1291.7
+    },
+    {
+      "scenario": "HIGH_TEMPERATURE",
+      "water_demand_l": 4236277.4,
+      "baseline_freshwater_l": 4236277.4,
+      "dharanetra_freshwater_l": 1270497.8,
+      "reclaimed_l": 2965779.6,
+      "freshwater_reduction_pct": 70.0,
+      "avg_tds_ppm": 926.7
+    },
+    {
+      "scenario": "LOW_STP_SUPPLY",
+      "water_demand_l": 3979450.6,
+      "baseline_freshwater_l": 3979450.6,
+      "dharanetra_freshwater_l": 2785195.7,
+      "reclaimed_l": 1194254.9,
+      "freshwater_reduction_pct": 30.0,
+      "avg_tds_ppm": 919.8
+    },
+    {
+      "scenario": "NORMAL",
+      "water_demand_l": 18789304.8,
+      "baseline_freshwater_l": 18789304.8,
+      "dharanetra_freshwater_l": 5633992.4,
+      "reclaimed_l": 13155312.4,
+      "freshwater_reduction_pct": 70.0,
+      "avg_tds_ppm": 925.4
+    },
+    {
+      "scenario": "RECOVERY",
+      "water_demand_l": 2441894.9,
+      "baseline_freshwater_l": 2441894.9,
+      "dharanetra_freshwater_l": 365382.3,
+      "reclaimed_l": 2076512.6,
+      "freshwater_reduction_pct": 85.0,
+      "avg_tds_ppm": 884.6
+    },
+    {
+      "scenario": "UNSAFE_BLOWDOWN",
+      "water_demand_l": 1036616.3,
+      "baseline_freshwater_l": 1036616.3,
+      "dharanetra_freshwater_l": 310685.9,
+      "reclaimed_l": 725930.4,
+      "freshwater_reduction_pct": 70.0,
+      "avg_tds_ppm": 1332.2
+    },
+    {
+      "scenario": "WATER_STRESS",
+      "water_demand_l": 1334400.5,
+      "baseline_freshwater_l": 1334400.5,
+      "dharanetra_freshwater_l": 1000818.5,
+      "reclaimed_l": 333582.0,
+      "freshwater_reduction_pct": 25.0,
+      "avg_tds_ppm": 1108.8
+    }
+  ],
+  "totals": {
+    "scenario": "ALL",
+    "water_demand_l": 34420657.4,
+    "baseline_freshwater_l": 34420657.4,
+    "dharanetra_freshwater_l": 12147201.5,
+    "reclaimed_l": 22273455.9,
+    "freshwater_reduction_pct": 64.7,
+    "avg_tds_ppm": 958.3
+  }
+}

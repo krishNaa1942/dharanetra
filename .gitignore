@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.env
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.DS_Store
+ml/models/*
+ml/data/*
+!ml/models/.gitkeep
+!ml/data/.gitkeep
