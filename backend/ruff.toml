@@ -1,7 +1,5 @@
-[tool.ruff]
 line-length = 110
 target-version = "py311"
-src = ["backend"]
 
-[tool.ruff.lint]
+[lint]
 select = ["E", "F"]
