@@ -35,6 +35,8 @@ class SensorReadingCreate(BaseModel):
     temperature: float
     flow_rate: float
     blowdown_rate: float
+    calcium_hardness_mgl: float | None = None
+    alkalinity_mgl: float | None = None
 
 
 class SensorReadingOut(SensorReadingCreate):

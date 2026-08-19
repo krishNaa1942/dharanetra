@@ -29,7 +29,13 @@ def current_water_quality(
     if sensor is None:
         raise HTTPException(status_code=404, detail="No sensor readings for facility")
     assessment = assess_water_quality(
-        sensor.ph, sensor.tds, sensor.orp, sensor.conductivity, sensor.temperature
+        sensor.ph,
+        sensor.tds,
+        sensor.orp,
+        sensor.conductivity,
+        sensor.temperature,
+        sensor.calcium_hardness_mgl,
+        sensor.alkalinity_mgl,
     )
     return {
         "facility_id": facility_id,
@@ -37,6 +43,8 @@ def current_water_quality(
         "score": assessment.score,
         "band": assessment.band,
         "components": assessment.components,
+        "indices": assessment.indices,
+        "checks": assessment.checks,
         "note": assessment.note,
         "readings": {
             "ph": sensor.ph,
@@ -46,6 +54,8 @@ def current_water_quality(
             "temperature": sensor.temperature,
             "flow_rate": sensor.flow_rate,
             "blowdown_rate": sensor.blowdown_rate,
+            "calcium_hardness_mgl": sensor.calcium_hardness_mgl,
+            "alkalinity_mgl": sensor.alkalinity_mgl,
         },
     }
 

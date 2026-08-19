@@ -22,7 +22,7 @@ import numpy as np
 from alembic import command
 from alembic.config import Config
 
-from app.database import BACKEND_DIR, SessionLocal, engine
+from app.database import BACKEND_DIR, SessionLocal
 from app.models import (
     Decision,
     DecisionType,
@@ -94,14 +94,34 @@ def seed(db) -> None:
         capacity = spec["cooling_capacity_mw"]
         hours = [t.hour + t.minute / 60.0 for t in times]
 
-        server_load = 55 + 25 * np.sin(2 * math.pi * (np.asarray(hours) - 8) / 24) + rng.normal(0, 0.3, len(times))
+        server_load = (
+            55
+            + 25 * np.sin(2 * math.pi * (np.asarray(hours) - 8) / 24)
+            + rng.normal(0, 0.3, len(times))
+        )
         server_load = np.clip(server_load, 30, 95)
         cooling_load = np.clip(0.85 * server_load + rng.normal(0, 0.2, len(times)), 30, 110)
         water_demand = np.clip(140 + 6.3 * cooling_load + rng.normal(0, 12, len(times)), 250, 900)
-        stp_share = np.clip(68 + 14 * np.sin(2 * math.pi * (np.asarray(hours) - 10) / 24) + rng.normal(0, 4, len(times)), 35, 95)
+        stp_share = np.clip(
+            68
+            + 14 * np.sin(2 * math.pi * (np.asarray(hours) - 10) / 24)
+            + rng.normal(0, 4, len(times)),
+            35,
+            95,
+        )
         freshwater = water_demand * (1 - stp_share / 100.0) * (1 + rng.normal(0, 0.02, len(times)))
-        ambient = 28 + 6 * np.sin(2 * math.pi * (np.asarray(hours) - 14) / 24) + rng.normal(0, 1.5, len(times))
-        humidity = np.clip(62 - 14 * np.sin(2 * math.pi * (np.asarray(hours) - 14) / 24) + rng.normal(0, 5, len(times)), 25, 95)
+        ambient = (
+            28
+            + 6 * np.sin(2 * math.pi * (np.asarray(hours) - 14) / 24)
+            + rng.normal(0, 1.5, len(times))
+        )
+        humidity = np.clip(
+            62
+            - 14 * np.sin(2 * math.pi * (np.asarray(hours) - 14) / 24)
+            + rng.normal(0, 5, len(times)),
+            25,
+            95,
+        )
 
         recirc = RECIRC_LPM_PER_MW * capacity * cooling_load / 100.0
         evaporation = recirc * EVAPORATION_FRACTION
@@ -110,7 +130,10 @@ def seed(db) -> None:
         blowdown = np.clip(loss_total - drift + rng.normal(0, 0.02, len(times)), 0.5, 60.0)
 
         loop_cycles = np.divide(
-            evaporation + blowdown + drift, blowdown + drift, out=np.full(len(times), CYCLES), where=(blowdown + drift) > 0.05
+            evaporation + blowdown + drift,
+            blowdown + drift,
+            out=np.full(len(times), CYCLES),
+            where=(blowdown + drift) > 0.05,
         )
         equilibrium = np.clip(loop_cycles * MAKEUP_TDS, 900, 1600)
         tds = np.clip(
@@ -120,10 +143,18 @@ def seed(db) -> None:
             1600,
         )
         ph = np.clip(7.6 + rng.normal(0, 0.12, len(times)), 7.1, 8.1)
-        orp = np.clip(278 + 8 * np.sin(2 * math.pi * np.asarray(hours) / 12) + rng.normal(0, 6, len(times)), 240, 320)
+        orp = np.clip(
+            278 + 8 * np.sin(2 * math.pi * np.asarray(hours) / 12) + rng.normal(0, 6, len(times)),
+            240,
+            320,
+        )
         conductivity = 1.4 + tds / 1400.0 + rng.normal(0, 0.05, len(times))
         temperature = np.clip(30 + 0.16 * cooling_load + rng.normal(0, 1, len(times)), 28, 46)
         flow_rate = water_demand * (1 + rng.normal(0, 0.01, len(times)))
+        calcium_hardness_mgl = np.clip(
+            190 + 0.02 * tds + rng.normal(0, 15, len(times)), 120, 320
+        )
+        alkalinity_mgl = np.clip(95 + 0.01 * tds + rng.normal(0, 10, len(times)), 70, 180)
 
         ops = []
         sensors = []
@@ -154,6 +185,8 @@ def seed(db) -> None:
                     temperature=round(float(temperature[i]), 1),
                     flow_rate=round(float(flow_rate[i]), 1),
                     blowdown_rate=round(float(blowdown[i]), 2),
+                    calcium_hardness_mgl=round(float(calcium_hardness_mgl[i]), 1),
+                    alkalinity_mgl=round(float(alkalinity_mgl[i]), 1),
                 )
             )
         db.add_all(ops)

@@ -17,8 +17,8 @@ const COMPONENT_LABELS: Record<string, string> = {
   tds: "TDS",
   orp: "ORP",
   ph: "pH",
-  conductivity: "Conductivity",
   temperature: "Temperature",
+  stability: "Scaling balance",
 };
 
 export function QualityPanel({ data }: { data: DharanetraData }) {

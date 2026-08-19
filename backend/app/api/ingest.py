@@ -15,6 +15,7 @@ from app.schemas import OperationalReadingCreate, PilotIngestOut, SensorReadingC
 router = APIRouter(prefix="/ingest", tags=["ingest"])
 
 SENSOR_FIELDS = ("ph", "tds", "orp", "conductivity", "temperature", "flow_rate", "blowdown_rate")
+SENSOR_OPTIONAL = ("calcium_hardness_mgl", "alkalinity_mgl")
 OPERATIONS_FIELDS = (
     "server_load",
     "cooling_load",
@@ -84,6 +85,10 @@ def ingest_pilot_csv(
             for field in (SENSOR_FIELDS if sensor_family else OPERATIONS_FIELDS):
                 if field in row and row[field].strip() != "":
                     values[field] = row[field]
+            if sensor_family:
+                for field in SENSOR_OPTIONAL:
+                    if field in row and row[field].strip() != "":
+                        values[field] = row[field]
             if sensor_family:
                 payload = SensorReadingCreate(**values)
             else:

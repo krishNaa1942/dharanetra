@@ -75,6 +75,8 @@ class SensorReading(Base):
     temperature: Mapped[float] = mapped_column(Float)
     flow_rate: Mapped[float] = mapped_column(Float)
     blowdown_rate: Mapped[float] = mapped_column(Float)
+    calcium_hardness_mgl: Mapped[float | None] = mapped_column(Float, nullable=True)
+    alkalinity_mgl: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     facility: Mapped[Facility] = relationship(back_populates="sensor_readings")
 

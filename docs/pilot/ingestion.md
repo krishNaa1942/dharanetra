@@ -40,12 +40,16 @@ columns **or** operations columns — not both (HTTP 422).
 ## Sensor (water-quality) template
 
 ```
-timestamp,ph,tds,orp,conductivity,temperature,flow_rate,blowdown_rate
-2026-08-10T00:00:00,7.32,840.0,278.0,1.68,29.4,421.0,63.0
+timestamp,ph,tds,orp,conductivity,temperature,flow_rate,blowdown_rate,calcium_hardness_mgl,alkalinity_mgl
+2026-08-10T00:00:00,7.32,840.0,278.0,1.68,29.4,421.0,63.0,280.0,145.0
 ```
 
-All eight columns are required. Units: ph — pH units; tds — mg/L; orp — mV;
+`ph`, `tds`, `orp`, `conductivity`, `temperature`, `flow_rate` and
+`blowdown_rate` are required. Units: ph — pH units; tds — mg/L; orp — mV;
 conductivity — mS/cm; temperature — °C; flow_rate and blowdown_rate — L/min.
+`calcium_hardness_mgl` and `alkalinity_mgl` (as CaCO3) are optional; when
+present the twin computes the LSI/RSI stability indices and scores the
+scaling/corrosion balance.
 
 ## Operations template
 

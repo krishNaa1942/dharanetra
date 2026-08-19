@@ -98,7 +98,15 @@ def _build_evaluation(
     cooling_load = operations.cooling_load if operations else 60.0
     stp_share = (operations.stp_water_available / 100.0) if operations else 0.7
 
-    quality = assess_water_quality(sensor.ph, sensor.tds, sensor.orp, sensor.conductivity, sensor.temperature)
+    quality = assess_water_quality(
+        sensor.ph,
+        sensor.tds,
+        sensor.orp,
+        sensor.conductivity,
+        sensor.temperature,
+        sensor.calcium_hardness_mgl,
+        sensor.alkalinity_mgl,
+    )
     decision_type, reason = make_reuse_decision(danger_zone, quality, cooling_load, stp_share)
     confidence = _confidence(quality.score, quality.band)
 
@@ -108,6 +116,8 @@ def _build_evaluation(
         "water_quality_score": quality.score,
         "quality_band": quality.band,
         "components": quality.components,
+        "indices": quality.indices,
+        "checks": quality.checks,
         "decision": decision_type.value,
         "reason": reason,
         "confidence": confidence,
