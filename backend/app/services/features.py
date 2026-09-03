@@ -23,7 +23,7 @@ GRID_MINUTES = 5
 BUCKET = timedelta(minutes=GRID_MINUTES)
 MAX_GAP_FILL_BUCKETS = 6
 OUTLIER_Z = 8.0
-SERVE_LOOKBACK_HOURS = 4
+SERVE_LOOKBACK_HOURS = 24   # widened from 4h → 24h so short simulator outages don't break serving
 TRAIN_WINDOW_HOURS = 168
 MIN_SENSOR_COVERAGE = 0.5
 

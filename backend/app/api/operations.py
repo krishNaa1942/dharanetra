@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import OperationalReading
+from app.models import Facility, OperationalReading
 from app.schemas import OperationalReadingCreate, OperationalReadingOut
 
 router = APIRouter(prefix="/operations", tags=["operations"])
@@ -15,9 +15,14 @@ router = APIRouter(prefix="/operations", tags=["operations"])
 def create_operational_reading(
     payload: OperationalReadingCreate, db: Session = Depends(get_db)
 ) -> OperationalReading:
+    if db.get(Facility, payload.facility_id) is None:
+        raise HTTPException(status_code=404, detail=f"Facility {payload.facility_id} not found")
     values = payload.model_dump()
-    if values["timestamp"] is None:
-        values["timestamp"] = datetime.now(timezone.utc)
+    ts = values["timestamp"]
+    if ts is None:
+        values["timestamp"] = datetime.now(timezone.utc).replace(tzinfo=None)
+    elif ts.tzinfo is not None:
+        values["timestamp"] = ts.astimezone(timezone.utc).replace(tzinfo=None)
     reading = OperationalReading(**values)
     db.add(reading)
     db.commit()

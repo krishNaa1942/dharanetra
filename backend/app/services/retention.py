@@ -27,8 +27,14 @@ def purge_expired(db: Session, days: int | None = None) -> int:
 
 
 async def retention_loop() -> None:
-    """Background task: purge expired rows every retention_check_hours."""
+    """Background task: purge expired rows every retention_check_hours.
+
+    Self-healing: any unhandled exception is logged and the task restarts
+    after a 30-second back-off rather than dying silently.
+    """
     interval = max(1, settings.retention_check_hours) * 3600
+    _RESTART_DELAY = 30
+
     while True:
         try:
             db = SessionLocal()
@@ -38,6 +44,11 @@ async def retention_loop() -> None:
                     logger.info("Retention purge removed %s rows", removed)
             finally:
                 db.close()
+            await asyncio.sleep(interval)
+        except asyncio.CancelledError:
+            raise
         except Exception:
-            logger.exception("Retention purge failed")
-        await asyncio.sleep(interval)
+            logger.exception(
+                "Retention purge crashed — restarting in %ss", _RESTART_DELAY
+            )
+            await asyncio.sleep(_RESTART_DELAY)

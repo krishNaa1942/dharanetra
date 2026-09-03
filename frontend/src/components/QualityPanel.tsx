@@ -1,30 +1,35 @@
 import { useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { api } from "../api";
 import type { DharanetraData } from "../useDharanetraData";
+import { GaugeArc } from "./GaugeArc";
 import { Tip } from "./Tip";
 import { UpdatedAgo } from "./UpdatedAgo";
 
 const COMPONENT_LABELS: Record<string, string> = {
-  tds: "TDS",
-  orp: "ORP",
-  ph: "pH",
+  tds:         "TDS",
+  orp:         "ORP",
+  ph:          "pH",
   temperature: "Temperature",
-  stability: "Scaling balance",
+  stability:   "Scaling balance",
 };
+
+function scoreColor(v: number): string {
+  if (v >= 75) return "#34d399";
+  if (v >= 50) return "#fbbf24";
+  return "#f87171";
+}
+
+function scoreClass(v: number): string {
+  if (v >= 75) return "score-high";
+  if (v >= 50) return "score-mid";
+  return "score-low";
+}
 
 export function QualityPanel({ data }: { data: DharanetraData }) {
   const { quality, decision, sensor } = data;
   const [evaluating, setEvaluating] = useState(false);
   const [evaluateMsg, setEvaluateMsg] = useState<string | null>(null);
+
   const components = quality
     ? Object.entries(quality.components).map(([key, value]) => ({
         name: COMPONENT_LABELS[key] ?? key,
@@ -52,8 +57,11 @@ export function QualityPanel({ data }: { data: DharanetraData }) {
     }
   }
 
+  const decisionKey = decision?.decision?.toLowerCase() ?? "default";
+
   return (
     <div className="panel-grid">
+      {/* ── Quality Score Panel ── */}
       <div className="panel">
         <div className="panel-header">
           <span>
@@ -61,47 +69,66 @@ export function QualityPanel({ data }: { data: DharanetraData }) {
           </span>
           <UpdatedAgo at={data.updatedAt.quality} />
         </div>
-        <div className="score-block">
-          <div className="score-value" style={{ color: quality?.band === "SAFE" ? "var(--ok)" : quality?.band === "TREATMENT" ? "var(--warn)" : "var(--danger)" }}>
-            {quality ? quality.score.toFixed(0) : "—"}
+
+        {/* Animated gauge arc */}
+        <GaugeArc
+          value={quality?.score ?? 0}
+          label={quality?.band}
+          note={quality?.note}
+          size={200}
+          stroke={14}
+        />
+
+        {/* Component scores as custom bars */}
+        {components.length > 0 && (
+          <div style={{ marginTop: 20 }}>
+            <div className="feature-importance-title" style={{ marginBottom: 10 }}>
+              Component breakdown
+            </div>
+            {components.map((c) => (
+              <div key={c.name} className="comp-bar-row">
+                <span className="comp-bar-name">{c.name}</span>
+                <span className="comp-bar-track">
+                  <span
+                    className={`comp-bar-fill ${scoreClass(c.value)}`}
+                    style={{ width: `${c.value}%` }}
+                  />
+                </span>
+                <span className="comp-bar-value" style={{ color: scoreColor(c.value) }}>
+                  {c.value}
+                </span>
+              </div>
+            ))}
           </div>
-          <div className="score-band">{quality?.band ?? "no data"}</div>
-          <div className="score-note">{quality?.note}</div>
-        </div>
-        <div className="chart-box">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={components} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
-              <XAxis type="number" domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
-              <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fontSize: 11 }} width={90} />
-              <Tooltip
-                contentStyle={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 8 }}
-                labelStyle={{ color: "#e2e8f0" }}
-              />
-              <Bar dataKey="value" fill="#38bdf8" radius={[0, 4, 4, 0]} name="score" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        )}
       </div>
 
+      {/* ── Decision Panel ── */}
       <div className="panel">
         <div className="panel-header">
-          <span>Decision</span>
+          <span>AI Decision Engine</span>
           <div className="evaluate-control">
             <button
               className="btn-evaluate"
               onClick={() => void handleEvaluate()}
               disabled={evaluating}
             >
-              {evaluating ? "evaluating…" : "Run decision engine"}
+              {evaluating ? "evaluating…" : "▶ Run engine"}
             </button>
-            {evaluateMsg && <span className="evaluate-msg">{evaluateMsg}</span>}
+            {evaluateMsg && <span className="evaluate-msg">✓ {evaluateMsg}</span>}
           </div>
         </div>
+
         {decision ? (
           <>
-            <div className={`decision-chip chip-${decision.decision.toLowerCase()}`}>{decision.decision}</div>
+            <div className={`decision-chip chip-${decisionKey}`}>
+              <span style={{ fontSize: 16 }}>
+                {decisionKey === "reuse" ? "♻" : decisionKey === "ro" ? "⚗" : "⛔"}
+              </span>
+              {decision.decision}
+            </div>
             <p className="reason">{decision.reason}</p>
+
             <table className="kv-table">
               <tbody>
                 <tr>
@@ -110,7 +137,9 @@ export function QualityPanel({ data }: { data: DharanetraData }) {
                 </tr>
                 <tr>
                   <td>Confidence</td>
-                  <td>{(decision.confidence * 100).toFixed(0)}%</td>
+                  <td style={{ color: decision.confidence >= 0.85 ? "var(--ok)" : "var(--warn)" }}>
+                    {(decision.confidence * 100).toFixed(0)}%
+                  </td>
                 </tr>
                 <tr>
                   <td>Logged event</td>
@@ -128,45 +157,36 @@ export function QualityPanel({ data }: { data: DharanetraData }) {
             </table>
           </>
         ) : (
-          <p className="reason">Run the simulator to generate a decision.</p>
+          <p className="reason" style={{ paddingTop: 8 }}>
+            Run the simulator to generate a decision.
+          </p>
         )}
+
+        {/* Latest sensor readings */}
         {sensor && (
           <>
-            <div className="panel-header">
+            <div
+              className="panel-header"
+              style={{ marginTop: 20, marginBottom: 10 }}
+            >
               <span>Latest readings</span>
             </div>
             <table className="kv-table">
               <tbody>
-                <tr>
-                  <td>
-                    pH <Tip term="pH" />
-                  </td>
-                  <td>{sensor.ph.toFixed(2)}</td>
-                </tr>
-                <tr>
-                  <td>
-                    TDS <Tip term="TDS" />
-                  </td>
-                  <td>{sensor.tds.toFixed(0)} ppm</td>
-                </tr>
-                <tr>
-                  <td>
-                    ORP <Tip term="ORP" />
-                  </td>
-                  <td>{sensor.orp.toFixed(0)} mV</td>
-                </tr>
-                <tr>
-                  <td>
-                    Conductivity <Tip term="Conductivity" />
-                  </td>
-                  <td>{sensor.conductivity.toFixed(2)} mS/cm</td>
-                </tr>
-                <tr>
-                  <td>
-                    Water temperature <Tip term="pH" />
-                  </td>
-                  <td>{sensor.temperature.toFixed(1)} °C</td>
-                </tr>
+                {[
+                  { label: "pH", term: "pH", val: sensor.ph.toFixed(2), warn: sensor.ph < 6.5 || sensor.ph > 8.5 },
+                  { label: "TDS", term: "TDS", val: `${sensor.tds.toFixed(0)} ppm`, warn: sensor.tds > 1500 },
+                  { label: "ORP", term: "ORP", val: `${sensor.orp.toFixed(0)} mV`, warn: sensor.orp < 200 },
+                  { label: "Conductivity", term: "Conductivity", val: `${sensor.conductivity.toFixed(2)} mS/cm`, warn: false },
+                  { label: "Water temp", term: "pH", val: `${sensor.temperature.toFixed(1)} °C`, warn: sensor.temperature > 45 },
+                ].map(({ label, term, val, warn }) => (
+                  <tr key={label}>
+                    <td>
+                      {label} <Tip term={term} />
+                    </td>
+                    <td style={{ color: warn ? "var(--warn)" : undefined }}>{val}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </>

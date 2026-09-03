@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import SensorReading
+from app.models import Facility, SensorReading
 from app.schemas import SensorReadingCreate, SensorReadingOut
 
 router = APIRouter(prefix="/sensors", tags=["sensors"])
@@ -13,9 +13,14 @@ router = APIRouter(prefix="/sensors", tags=["sensors"])
 
 @router.post("", response_model=SensorReadingOut, status_code=status.HTTP_201_CREATED)
 def create_sensor_reading(payload: SensorReadingCreate, db: Session = Depends(get_db)) -> SensorReading:
+    if db.get(Facility, payload.facility_id) is None:
+        raise HTTPException(status_code=404, detail=f"Facility {payload.facility_id} not found")
     values = payload.model_dump()
-    if values["timestamp"] is None:
-        values["timestamp"] = datetime.now(timezone.utc)
+    ts = values["timestamp"]
+    if ts is None:
+        values["timestamp"] = datetime.now(timezone.utc).replace(tzinfo=None)
+    elif ts.tzinfo is not None:
+        values["timestamp"] = ts.astimezone(timezone.utc).replace(tzinfo=None)
     reading = SensorReading(**values)
     db.add(reading)
     db.commit()

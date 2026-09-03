@@ -16,34 +16,55 @@ export function RetrainControl({ onRetrain }: RetrainControlProps) {
     const result = await onRetrain();
     setPending(false);
     if (result) {
-      const action = result.promoted ? "promoted" : "kept";
-      setMessage({ ok: true, text: `${action} ${result.model_version} — ${result.reason}` });
+      const action = result.promoted ? "✓ Promoted" : "→ Kept";
+      setMessage({ ok: result.promoted, text: `${action}: ${result.model_version} — ${result.reason}` });
     } else {
       setMessage({
         ok: false,
-        text: "retrain failed — needs 500+ telemetry rows with ambient weather",
+        text: "Retrain failed — needs 500+ rows with ambient weather.",
       });
     }
-    window.setTimeout(() => setMessage(null), 8_000);
+    window.setTimeout(() => setMessage(null), 10_000);
   }
 
   return (
-    <div className="scenario-control">
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <button
-        className="model-retrain-btn"
+        className="btn-evaluate"
+        style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 7 }}
         onClick={() => void handleRetrain()}
         disabled={pending}
       >
-        {pending ? "training…" : "Retrain model"}
+        {pending ? (
+          <>
+            <span style={{ display: "inline-block", animation: "spin 1s linear infinite", fontSize: 13 }}>⟳</span>
+            Training…
+          </>
+        ) : (
+          <>⬡ Retrain model</>
+        )}
       </button>
+
       {message && (
-        <span
-          className={`scenario-status ${message.ok ? "scenario-ok" : "scenario-err"}`}
-          title={message.text}
+        <div
+          style={{
+            background: message.ok ? "var(--ok-dim)" : "var(--danger-dim)",
+            border: `1px solid ${message.ok ? "rgba(52,211,153,0.3)" : "rgba(248,113,113,0.3)"}`,
+            borderRadius: 8,
+            padding: "8px 12px",
+            fontSize: 11,
+            color: message.ok ? "var(--ok)" : "var(--danger)",
+            lineHeight: 1.5,
+          }}
+          role="status"
         >
-          {message.text.length > 70 ? `${message.text.slice(0, 70)}…` : message.text}
-        </span>
+          {message.text}
+        </div>
       )}
+
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
     </div>
   );
 }
